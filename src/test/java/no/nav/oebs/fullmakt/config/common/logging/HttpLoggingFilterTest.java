@@ -109,20 +109,21 @@ class HttpLoggingFilterTest {
     }
 
     @Test
-    void doFilterInternal_shouldIncludeRequestHeadersInRequest() throws ServletException, IOException {
+    void doFilterInternal_shouldMaskAuthorizationOnlyInKallLogg() throws ServletException, IOException {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/fullmakt");
-        request.addHeader("Authorization", "Bearer test-token");
+        request.addHeader("aUtHoRiZaTiOn", "Bearer test-value");
         request.addHeader("Content-Type", "application/json");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        httpLoggingFilter.doFilterInternal(request, response, filterChain);
+        httpLoggingFilter.doFilterInternal(request, response, (forwardedRequest, forwardedResponse) ->
+                assertEquals("Bearer test-value", ((HttpServletRequest) forwardedRequest).getHeader("Authorization")));
 
         ArgumentCaptor<KallLogg> captor = ArgumentCaptor.forClass(KallLogg.class);
         verify(kallLoggRepository).save(captor.capture());
 
         String loggedRequest = captor.getValue().getRequest();
-        assertTrue(loggedRequest.contains("Authorization"));
-        assertTrue(loggedRequest.contains("Bearer test-token"));
+        assertEquals("GET /api/v1/fullmakt\naUtHoRiZaTiOn: Bearer [MASKERT]\nContent-Type: application/json\n",
+                loggedRequest);
     }
 
     @Test
@@ -235,4 +236,3 @@ class HttpLoggingFilterTest {
         verify(kallLoggRepository, times(1)).save(any());
     }
 }
-
