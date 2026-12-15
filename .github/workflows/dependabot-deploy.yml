@@ -53,6 +53,6 @@ jobs:
         if: github.event.pull_request.user.login == 'dependabot[bot]'
         uses: nais/deploy/actions/deploy@427e29c94d911626a023a76f402f6dcae1f840b7
         env:
-          CLUSTER: dev-gcp
+          CLUSTER: dev-fss
           RESOURCE: .nais/app-dependabot.yaml
           VAR: image=${{ steps.docker-build-push.outputs.image }}
